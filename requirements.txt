@@ -1,0 +1,9 @@
+#Core LLM + Langchin ecosystem
+langchain>=1.5.2
+#LangChain is the easiest way to start building agents and applications powered by LLMs. With under 10 lines of code, you can connect to OpenAI, Anthropic, Google, and more.
+
+langchain-core>=1.8.5
+#LangChain Core contains the base abstractions that power the LangChain ecosystem.
+
+langchain-community>=0.4.2
+ #LangChain Community contains third-party integrations that implement the base interfaces defined in LangChain Core, making them ready-to-use in any LangChain application.
