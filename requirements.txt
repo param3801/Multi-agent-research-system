@@ -7,3 +7,23 @@ langchain-core>=1.8.5
 
 langchain-community>=0.4.2
  #LangChain Community contains third-party integrations that implement the base interfaces defined in LangChain Core, making them ready-to-use in any LangChain application.
+
+tavily-python >=0.8.5
+#The Tavily Python wrapper allows for easy interaction with the Tavily API, offering the full range of our search, extract, crawl, map, and research functionalities directly from your Python programs
+
+beautifulsoup4>= 4.15.0
+#Beautiful Soup is a library that makes it easy to scrape information from web pages.
+
+readability-lxml >=0.9
+#Given an HTML document, extract and clean up the main body text and title.
+
+trafilatura >=2.4.0
+#Discover Web Content, Extract Text and Metadata
+
+requests >=2.34.2
+#Requests allows you to send HTTP/1.1 requests extremely easily.
+lxml>=6.2.1
+#Powerful and Pythonic XML processing library combining libxml2/libxslt with the ElementTree API.
+
+python-dotenv>= 1.2.4
+#load enviromental variable.
