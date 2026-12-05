@@ -27,3 +27,8 @@ lxml>=6.2.1
 
 python-dotenv>= 1.2.4
 #load enviromental variable.
+
+
+#optional
+rich-cli >=1.8.1
+#Rich-CLI is a command line toolbox for fancy output in the terminal, built with Rich.
