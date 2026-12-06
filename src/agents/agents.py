@@ -36,6 +36,49 @@ def build_reader_agent():
     tools=[scrape_data]
   )
 
+writer_prompt = ChatPromptTemplate([
+  ("system", "You are an export research writer. Write clear, structured and insightful reports."),
+  ("human","""write a detailed research report on the topic below.
+
+  Topic: {topic}
+
+  Research Gathered:
+  {research}
+
+  Structure the report as:
+  -Introduction
+  -Key Findings (minimum 3 well-explained points)
+  -Conclusion
+  -Sources (list all Urls found in the research)
+
+  Be detailed, factual and professional."""),
+])
+
+writer_chain = writer_prompt | llm | StrOutputParser()
 
 
+#Critic Chain
+critic_prompt = ChatPromptTemplate([
+  ('system','You are sharp and constructive research critic. Be honest and specific.' ),
+  ("human", """Review the research report below and evaluate it strictly.
+   Report:
+   {report}
+
+   Respond in this exact formate:
+
+   Score: x/10
+
+   Strengths:
+   - ...
+   - ...
+
+   Areas to Improve:
+   - ...
+   - ...
+
+   One line verdict:
+   ..."""),
+])
+
+critic_chain = critic_prompt | llm | StrOutputParser()
 
