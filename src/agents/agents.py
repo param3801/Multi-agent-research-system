@@ -1,25 +1,30 @@
-from langchain_google_genai import GoogleGenerativeAI
+from langchain_google_genai import ChatGoogleGenerativeAI
+from langchain_groq import ChatGroq
+from langchain_openai import ChatOpenAI
 from dotenv import load_dotenv
+import os
 from src.tools.tools import web_search, scrape_data
 from langchain.agents import create_agent
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import StrOutputParser
 
 load_dotenv()
+# GOOGLE_API_KEY = os.getenv("GOOGLE_API_KEY")
+# print(GOOGLE_API_KEY)
+OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY")
+print(OPENROUTER_API_KEY)
 
 # INITIALIZATION MODEL
-llm = GoogleGenerativeAI(
-  model = "gpt-4o-mini",
+llm = ChatOpenAI(
+  model="nvidia/nemotron-3-ultra:free",
+  api_key=OPENROUTER_API_KEY,
+  base_url="https://openrouter.ai/api/v1",
+  timeout=30,
+  max_retries=1,
   temperature = 0.1
 )
 
-#Agent 1: web Search Agent
-def build_search_agent():
-  return create_agent(
-    model=llm,
-    tools=[web_search]
 
-  )
 
 #Agent 1: web Search Agent
 def build_search_agent():

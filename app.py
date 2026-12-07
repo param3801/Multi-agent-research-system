@@ -1,5 +1,5 @@
-from src.tools.tools import web_search, scrape_data
+from src.pipelines.pipeline import run_research_pipeline
 
+topic = "What will be impact of Delimitation bill? "
+run_research_pipeline(topic)
 
-output = web_search.invoke("latest news on Bihar")
-print(output)
