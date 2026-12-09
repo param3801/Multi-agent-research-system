@@ -1,179 +1,351 @@
+
 import streamlit as st
 from src.agents.agents import (
     build_reader_agent,
     build_search_agent,
     writer_chain,
-    critic_chain,
+    critic_chain
 )
 
-# --- Page Configuration ---
+# ---------------- PAGE CONFIG ----------------
+
 st.set_page_config(
-    page_title="Multi-Agent Research System",
-    page_icon="🔍",
+    page_title="ResearchAI | AI Research Assistant",
+    page_icon="🧠",
     layout="wide",
+    initial_sidebar_state="expanded"
 )
 
-st.title("🔍 Multi-Agent AI Research System")
-st.markdown(
-    "Enter a research topic below. The pipeline will **search** the web, "
-    "**scrape** the most relevant source, **write** a structured report, and **critique** it."
-)
+# ---------------- CUSTOM CSS ----------------
 
-# --- Sidebar Settings ---
+st.markdown("""
+<style>
+
+.stApp {
+    background: #0e1117;
+    color: #ffffff;
+}
+
+.block-container {
+    padding-top: 2rem;
+    max-width: 1200px;
+}
+
+.hero {
+    padding: 35px;
+    border-radius: 20px;
+    background: linear-gradient(120deg, #172554, #312e81, #164e63);
+    margin-bottom: 30px;
+}
+
+.hero h1 {
+    font-size: 42px;
+    font-weight: 800;
+    color: white;
+}
+
+.hero p {
+    color: #dbeafe;
+    font-size: 17px;
+}
+
+.agent-card {
+    background: #1c2333;
+    border: 1px solid #30394d;
+    border-radius: 15px;
+    padding: 20px;
+    min-height: 130px;
+}
+
+.agent-card h3 {
+    color: #93c5fd;
+    margin-bottom: 8px;
+}
+
+.agent-card p {
+    color: #cbd5e1;
+    font-size: 14px;
+}
+
+.section-title {
+    font-size: 23px;
+    font-weight: 700;
+    margin-top: 25px;
+    margin-bottom: 15px;
+}
+
+div.stButton > button {
+    background: linear-gradient(90deg, #2563eb, #7c3aed);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    height: 48px;
+    font-weight: 700;
+    width: 100%;
+}
+
+div.stButton > button:hover {
+    border: 1px solid #93c5fd;
+    color: white;
+}
+
+[data-testid="stSidebar"] {
+    background: #111827;
+}
+
+</style>
+""", unsafe_allow_html=True)
+
+
+# ---------------- SESSION STATE ----------------
+
+if "research_data" not in st.session_state:
+    st.session_state.research_data = None
+
+
+# ---------------- HEADER ----------------
+
+st.markdown("""
+<div class="hero">
+    <h1>🧠 ResearchAI</h1>
+    <p>Your intelligent multi-agent research assistant.</p>
+    <p>Discover information, analyze sources and generate
+    detailed research reports automatically.</p>
+</div>
+""", unsafe_allow_html=True)
+
+
+# ---------------- SIDEBAR ----------------
+
 with st.sidebar:
-    st.header("⚙️ Pipeline Settings")
-    recursion_limit = st.slider(
-        "Agent Max Steps (Recursion Limit)",
-        min_value=4,
-        max_value=20,
-        value=10,
-        help="Prevents agents from getting stuck in infinite tool-calling loops.",
+
+    st.title("⚙️ Workspace")
+
+    st.markdown("---")
+
+    st.markdown("### 🤖 AI Agents")
+
+    st.success("🔍 Search Agent")
+    st.success("📖 Reader Agent")
+    st.success("✍️ Writer Agent")
+    st.success("🛡️ Critic Agent")
+
+    st.markdown("---")
+
+    st.markdown("### About")
+
+    st.caption(
+        "ResearchAI uses multiple AI agents to "
+        "automatically perform research and generate reports."
     )
-    scrape_char_limit = st.number_input(
-        "Search Context Passed to Reader (chars)",
-        min_value=500,
-        max_value=5000,
-        value=1500,
-        step=250,
-    )
-    st.divider()
-    st.caption("Pipeline Flow: Search Agent → Reader Agent → Writer → Critic")
-
-# --- Session State Initialization ---
-if "research_state" not in st.session_state:
-    st.session_state.research_state = None
-if "last_topic" not in st.session_state:
-    st.session_state.last_topic = ""
-
-# --- Main Input Form ---
-with st.form("research_form"):
-    topic = st.text_input(
-        "Research Topic",
-        placeholder="e.g., Latest advancements in Solid-State Batteries 2026",
-    )
-    submitted = st.form_submit_button("🚀 Start Research", use_container_width=True)
 
 
-def run_research_with_ui(topic: str, recursion_limit: int, scrape_char_limit: int) -> dict:
-    """Runs the 4-stage multi-agent pipeline with live Streamlit status updates."""
+# ---------------- AGENT CARDS ----------------
+
+st.markdown(
+    '<div class="section-title">🚀 Research Pipeline</div>',
+    unsafe_allow_html=True
+)
+
+col1, col2, col3, col4 = st.columns(4)
+
+agents = [
+    ("🔍", "Search Agent", "Find reliable information"),
+    ("📖", "Reader Agent", "Extract website content"),
+    ("✍️", "Writer Agent", "Create research reports"),
+    ("🛡️", "Critic Agent", "Review final reports")
+]
+
+for col, agent in zip([col1, col2, col3, col4], agents):
+
+    with col:
+        st.markdown(f"""
+        <div class="agent-card">
+            <h3>{agent[0]} {agent[1]}</h3>
+            <p>{agent[2]}</p>
+        </div>
+        """, unsafe_allow_html=True)
+
+
+# ---------------- INPUT SECTION ----------------
+
+st.markdown(
+    '<div class="section-title">🔎 Start Your Research</div>',
+    unsafe_allow_html=True
+)
+
+topic = st.text_area(
+    "Enter your research topic",
+    placeholder="Example: Impact of Artificial Intelligence on Education...",
+    height=100
+)
+
+start = st.button(
+    "✨ Generate Research Report",
+    use_container_width=True
+)
+
+
+# ---------------- RESEARCH PIPELINE ----------------
+
+def run_research_pipeline(topic):
+
     state = {}
-    config = {"recursion_limit": recursion_limit}
 
-    with st.status(f"Researching: **{topic}**...", expanded=True) as status:
-        # 1. Search Agent
-        st.write("🌐 **Agent 1 (Search):** Searching the web and collecting URLs...")
+    # AGENT 1: SEARCH
+
+    with st.status("🔍 Search Agent is finding reliable sources...",
+                   expanded=True) as status:
+
         search_agent = build_search_agent()
-        search_result = search_agent.invoke(
-            {
-                "messages": [
-                    (
-                        "user",
-                        f"Find recent, reliable, and detailed information with URLs about: {topic}",
-                    )
-                ]
-            },
-            config=config,
-        )
-        state["search_results"] = search_result["messages"][-1].content
-        st.write("✅ **Agent 1:** Search complete.")
 
-        # 2. Reader Agent
-        st.write("📄 **Agent 2 (Reader):** Selecting and scraping the best URL...")
+        search_result = search_agent.invoke({
+            "messages": [
+                ("user",
+                 f"Find recent, reliable and detailed information "
+                 f"about the topic {topic}")
+            ]
+        })
+
+        state["search_results"] = (
+            search_result["messages"][-1].content
+        )
+
+        st.write("Search completed successfully.")
+
+        # AGENT 2: READER
+
+        st.write("📖 Reader Agent is extracting website content...")
+
         reader_agent = build_reader_agent()
-        reader_result = reader_agent.invoke(
-            {
-                "messages": [
-                    (
-                        "user",
-                        f"Based on the following search results about '{topic}', "
-                        f"pick the most relevant URL and scrape it for deeper content.\n\n"
-                        f"Search Results:\n{state['search_results'][:scrape_char_limit]}",
-                    )
-                ]
-            },
-            config=config,
-        )
-        state["scrap_content"] = reader_result["messages"][-1].content
-        st.write("✅ **Agent 2:** Content scraped.")
 
-        # 3. Writer Chain
-        st.write("✍️ **Agent 3 (Writer):** Drafting final research report...")
+        reader_result = reader_agent.invoke({
+            "messages": [
+                (
+                    "user",
+                    f"Based on the following search results about '{topic}', "
+                    f"pick the most relevant URL and scrape it for deeper "
+                    f"content.\n\n"
+                    f"Search Results:\n"
+                    f"{state['search_results'][:800]}"
+                )
+            ]
+        })
+
+        state["scrap_content"] = (
+            reader_result["messages"][-1].content
+        )
+
+        # AGENT 3: WRITER
+
+        st.write("✍️ Writer Agent is generating your research report...")
+
         research_combined = (
             f"SEARCH RESULTS:\n{state['search_results']}\n\n"
             f"DETAILED SCRAPED CONTENT:\n{state['scrap_content']}"
         )
-        report_response = writer_chain.invoke(
-            {
-                "topic": topic,
-                "research": research_combined,
-            }
-        )
-        state["report"] = (
-            report_response.content
-            if hasattr(report_response, "content")
-            else str(report_response)
-        )
-        st.write("✅ **Agent 3:** Report drafted.")
 
-        # 4. Critic Chain
-        st.write("🧐 **Agent 4 (Critic):** Reviewing and evaluating the report...")
-        feedback_response = critic_chain.invoke({"report": state["report"]})
-        state["feedback"] = (
-            feedback_response.content
-            if hasattr(feedback_response, "content")
-            else str(feedback_response)
-        )
-        st.write("✅ **Agent 4:** Review complete.")
+        state["report"] = writer_chain.invoke({
+            "topic": topic,
+            "research": research_combined
+        })
 
-        status.update(label="✅ Research Pipeline Complete!", state="complete", expanded=False)
+        # AGENT 4: CRITIC
+
+        st.write("🛡️ Critic Agent is reviewing the report...")
+
+        state["feedback"] = critic_chain.invoke({
+            "report": state["report"]
+        })
+
+        status.update(
+            label="✅ Research completed successfully!",
+            state="complete",
+            expanded=False
+        )
 
     return state
 
 
-# --- Trigger Execution ---
-if submitted:
+# ---------------- RUN BUTTON ----------------
+
+if start:
+
     if not topic.strip():
-        st.warning("Please enter a research topic first.")
+
+        st.warning("⚠️ Please enter a research topic first.")
+
     else:
+
         try:
-            st.session_state.research_state = run_research_with_ui(
-                topic.strip(), recursion_limit, scrape_char_limit
-            )
-            st.session_state.last_topic = topic.strip()
+
+            with st.spinner("Your AI agents are working..."):
+
+                st.session_state.research_data = (
+                    run_research_pipeline(topic)
+                )
+
+            st.balloons()
+            st.success("Research report generated successfully!")
+
         except Exception as e:
-            st.error(f"Pipeline failed with error: {e}")
 
-# --- Display Results ---
-if st.session_state.research_state:
-    res = st.session_state.research_state
+            st.error(f"Something went wrong: {str(e)}")
 
-    st.divider()
-    st.subheader(f"Results for: {st.session_state.last_topic}")
 
-    tab_report, tab_critic, tab_search, tab_scrape = st.tabs(
-        [
-            "📑 Final Report",
-            "🧐 Critic Feedback",
-            "🌐 Search Results",
-            "📄 Scraped Content",
-        ]
+# ---------------- DISPLAY RESULTS ----------------
+
+if st.session_state.research_data:
+
+    data = st.session_state.research_data
+
+    st.markdown("---")
+
+    st.markdown(
+        '<div class="section-title">📊 Research Results</div>',
+        unsafe_allow_html=True
     )
 
-    with tab_report:
-        st.markdown(res["report"])
+    # RESULTS TABS
+
+    tab1, tab2, tab3, tab4 = st.tabs([
+        "📄 Final Report",
+        "🔍 Search Results",
+        "📖 Scraped Content",
+        "🛡️ Critic Feedback"
+    ])
+
+    with tab1:
+
+        st.markdown("## 📄 Final Research Report")
+
+        st.markdown(data["report"])
+
         st.download_button(
-            label="⬇️ Download Report (.md)",
-            data=res["report"],
-            file_name=f"{st.session_state.last_topic.lower().replace(' ', '_')}_report.md",
-            mime="text/markdown",
+            "⬇️ Download Research Report",
+            data=str(data["report"]),
+            file_name="research_report.md",
+            mime="text/markdown"
         )
 
-    with tab_critic:
-        st.info("Quality & Accuracy Review from Critic Agent")
-        st.markdown(res["feedback"])
+    with tab2:
 
-    with tab_search:
-        st.markdown(res["search_results"])
+        st.markdown("## 🔍 Search Results")
 
-    with tab_scrape:
-        st.markdown(res["scrap_content"])
+        st.markdown(data["search_results"])
+
+    with tab3:
+
+        st.markdown("## 📖 Scraped Website Content")
+
+        st.markdown(data["scrap_content"])
+
+    with tab4:
+
+        st.markdown("## 🛡️ Critic Feedback")
+
+        st.markdown(data["feedback"])
+
+    st.markdown("---")
+
+    st.caption("Made with ❤️Param using Streamlit and Multi-Agent AI")

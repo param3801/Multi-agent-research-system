@@ -30,7 +30,7 @@ python-dotenv>= 1.2.4
 
 
 #optional
-rich-cli >=1.8.1
+rich-cli >= 1.8.1
 #Rich-CLI is a command line toolbox for fancy output in the terminal, built with Rich.
 
 # langchain-google-genai
