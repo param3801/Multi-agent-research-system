@@ -96,7 +96,7 @@ Paragraph Content:
 
 
 """
-        return content[: 5000]
+        return content[: 500]
 
     except requests.exceptions.RequestException as e:
         return {"error": str(e)}

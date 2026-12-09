@@ -8,20 +8,25 @@ from langchain.agents import create_agent
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import StrOutputParser
 
+from langchain_openrouter import ChatOpenRouter
+from langchain_mistralai import ChatMistralAI
+
+
+
+
+
 load_dotenv()
 # GOOGLE_API_KEY = os.getenv("GOOGLE_API_KEY")
 # print(GOOGLE_API_KEY)
-OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY")
-print(OPENROUTER_API_KEY)
+MISTRAL_API_KEY  = os.getenv("MISTRAL_API_KEY ")
+print(MISTRAL_API_KEY )
 
 # INITIALIZATION MODEL
-llm = ChatOpenAI(
-  model="nvidia/nemotron-3-ultra:free",
-  api_key=OPENROUTER_API_KEY,
-  base_url="https://openrouter.ai/api/v1",
-  timeout=30,
-  max_retries=1,
-  temperature = 0.1
+
+llm = ChatMistralAI(
+    model="mistral-small-latest",
+    temperature=0,
+    max_retries=2,
 )
 
 
