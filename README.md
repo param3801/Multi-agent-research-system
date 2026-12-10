@@ -5,6 +5,11 @@ ResearchAI is an AI-powered research assistant built with **Python, Streamlit, L
 
 Enter a research topic in the Streamlit interface and let the research pipeline gather and process information for you.
 
+
+## ✨ live demo
+   https://multi-agent-research-system-9hit.onrender.com/
+
+
 ## ✨ Features
 
 - **Search Agent** — searches the web for recent and relevant information using Tavily.
