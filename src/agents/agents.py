@@ -1,5 +1,4 @@
-from langchain_google_genai import ChatGoogleGenerativeAI
-from langchain_groq import ChatGroq
+
 from langchain_openai import ChatOpenAI
 from dotenv import load_dotenv
 import os
@@ -8,8 +7,6 @@ from langchain.agents import create_agent
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import StrOutputParser
 
-from langchain_openrouter import ChatOpenRouter
-from langchain_mistralai import ChatMistralAI
 
 
 
@@ -18,13 +15,13 @@ from langchain_mistralai import ChatMistralAI
 load_dotenv()
 # GOOGLE_API_KEY = os.getenv("GOOGLE_API_KEY")
 # print(GOOGLE_API_KEY)
-MISTRAL_API_KEY  = os.getenv("MISTRAL_API_KEY ")
-print(MISTRAL_API_KEY )
+OPENAI_API_KEY  = os.getenv("OPENAI_API_KEY ")
+print(OPENAI_API_KEY )
 
 # INITIALIZATION MODEL
 
-llm = ChatMistralAI(
-    model="mistral-small-latest",
+llm = ChatOpenAI(
+    model="openai:gpt-6.1-sol",
     temperature=0,
     max_retries=2,
 )

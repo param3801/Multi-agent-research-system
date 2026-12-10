@@ -7,6 +7,7 @@ from src.agents.agents import (
     critic_chain
 )
 
+
 # ---------------- PAGE CONFIG ----------------
 
 st.set_page_config(
